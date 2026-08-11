@@ -205,10 +205,10 @@ HTML_TEMPLATE = '''
 
             if(mode === 'mp3') {
                 input.placeholder = "Enter audio/song URL here...";
-                qualityGroup.style.display = "none"; // Hide quality dropdown for MP3
+                qualityGroup.style.display = "none";
             } else {
                 input.placeholder = "Enter video URL here...";
-                qualityGroup.style.display = "block"; // Show quality dropdown for Video
+                qualityGroup.style.display = "block";
             }
         }
 
@@ -289,7 +289,6 @@ def download():
     quality = request.form.get('quality', 'best')
     
     try:
-        # کوالٹی کے حساب سے فارمیٹ سیٹ کرنا
         if mode == 'mp3':
             ydl_format = 'bestaudio'
         else:
@@ -319,4 +318,5 @@ def download():
         return str(e), 500
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port)
