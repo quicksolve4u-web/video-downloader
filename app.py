@@ -42,7 +42,6 @@ HTML_TEMPLATE = '''
             box-shadow: 0 10px 30px rgba(212, 175, 55, 0.25);
             text-align: center;
         }
-        /* Simple Clean Close Button (No Circle) */
         .close-btn {
             position: absolute;
             top: 15px;
@@ -69,24 +68,24 @@ HTML_TEMPLATE = '''
         .powered-by {
             font-size: 14px;
             color: #ffffff;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
             letter-spacing: 2px;
             text-transform: uppercase;
             font-weight: 400;
         }
         .main-heading {
-            font-size: 26px;
+            font-size: 24px;
             font-weight: 700;
             background: linear-gradient(135deg, #d4af37, #fff2a3, #aa771c);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
         .tabs {
             display: flex;
             justify-content: center;
             gap: 15px;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
         }
         .tab-btn {
             background: #1e1e1e;
@@ -105,11 +104,11 @@ HTML_TEMPLATE = '''
             box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
         }
         .input-group {
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
         .url-input {
             width: 100%;
-            padding: 15px 20px;
+            padding: 14px 20px;
             background: #26201c;
             border: 2px solid #d4af37;
             border-radius: 12px;
@@ -125,6 +124,13 @@ HTML_TEMPLATE = '''
             box-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
             background: #302824;
         }
+        select.url-input {
+            cursor: pointer;
+        }
+        select.url-input option {
+            background: #121212;
+            color: #ffffff;
+        }
         .download-btn {
             width: 100%;
             padding: 15px;
@@ -137,6 +143,7 @@ HTML_TEMPLATE = '''
             cursor: pointer;
             transition: all 0.3s ease;
             box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+            margin-top: 5px;
         }
         .download-btn:hover {
             transform: translateY(-2px);
@@ -145,36 +152,45 @@ HTML_TEMPLATE = '''
         .download-btn.success {
             background: linear-gradient(135deg, #28a745, #218838) !important;
             color: #ffffff !important;
-            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4) !important;
         }
         .download-btn.loading {
             background: #444444 !important;
             color: #aaaaaa !important;
             cursor: not-allowed;
-            box-shadow: none !important;
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- Close Button links back to your main website -->
         <a href="https://Quick-solve-app.web.app" class="close-btn">&times;</a>
         
         <div class="logo-title">Quick Solve</div>
         <div class="powered-by">Powered by Faisal</div>
         
-        <div class="main-heading">Video Downloader</div>
+        <div class="main-heading">Video & MP3 Downloader</div>
 
         <div class="tabs">
             <button type="button" class="tab-btn active" onclick="setMode('video', this)">Video</button>
-            <button type="button" class="tab-btn" onclick="setMode('mp3', this)">MP3</button>
+            <button type="button" class="tab-btn" onclick="setMode('mp3', this)">MP3 Audio</button>
         </div>
 
         <form id="download-form">
             <input type="hidden" name="mode" id="download-mode" value="video">
+            
             <div class="input-group">
                 <input type="url" name="url" class="url-input" placeholder="Enter video URL here..." required>
             </div>
+
+            <!-- Quality Selection Dropdown -->
+            <div class="input-group" id="quality-group">
+                <select name="quality" class="url-input">
+                    <option value="best">Best Quality (اعلیٰ ترین معیار)</option>
+                    <option value="720">HD - 720p</option>
+                    <option value="480">SD - 480p</option>
+                    <option value="360">Low - 360p</option>
+                </select>
+            </div>
+
             <button type="submit" id="submit-btn" class="download-btn">Start Download</button>
         </form>
     </div>
@@ -185,10 +201,14 @@ HTML_TEMPLATE = '''
             btn.classList.add('active');
             document.getElementById('download-mode').value = mode;
             const input = document.querySelector('.url-input');
+            const qualityGroup = document.getElementById('quality-group');
+
             if(mode === 'mp3') {
                 input.placeholder = "Enter audio/song URL here...";
+                qualityGroup.style.display = "none"; // Hide quality dropdown for MP3
             } else {
                 input.placeholder = "Enter video URL here...";
+                qualityGroup.style.display = "block"; // Show quality dropdown for Video
             }
         }
 
@@ -266,12 +286,27 @@ def home():
 def download():
     url = request.form.get('url')
     mode = request.form.get('mode')
+    quality = request.form.get('quality', 'best')
+    
     try:
+        # کوالٹی کے حساب سے فارمیٹ سیٹ کرنا
+        if mode == 'mp3':
+            ydl_format = 'bestaudio'
+        else:
+            if quality == '720':
+                ydl_format = 'best[height<=720]'
+            elif quality == '480':
+                ydl_format = 'best[height<=480]'
+            elif quality == '360':
+                ydl_format = 'best[height<=360]'
+            else:
+                ydl_format = 'best'
+
         ydl_opts = {
-            'format': 'best[ext=mp4]/best' if mode == 'video' else 'bestaudio',
+            'format': ydl_format,
             'outtmpl': os.path.join(DOWNLOAD_FOLDER, '%(title)s.%(ext)s'),
             'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'cookiefile': 'cookies.txt',  # یہ نئی لائن یہاں شامل کر دی گئی ہے
+            'cookiefile': 'cookies.txt',
         }
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
