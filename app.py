@@ -181,10 +181,9 @@ HTML_TEMPLATE = '''
                 <input type="url" name="url" class="url-input" placeholder="Enter video URL here..." required>
             </div>
 
-            <!-- Quality Selection Dropdown -->
             <div class="input-group" id="quality-group">
                 <select name="quality" class="url-input">
-                    <option value="best">Best Quality (اعلیٰ ترین معیار)</option>
+                    <option value="best">Best Quality</option>
                     <option value="720">HD - 720p</option>
                     <option value="480">SD - 480p</option>
                     <option value="360">Low - 360p</option>
