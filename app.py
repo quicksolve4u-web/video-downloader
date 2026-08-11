@@ -271,6 +271,7 @@ def download():
             'format': 'best[ext=mp4]/best' if mode == 'video' else 'bestaudio',
             'outtmpl': os.path.join(DOWNLOAD_FOLDER, '%(title)s.%(ext)s'),
             'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'cookiefile': 'cookies.txt',  # یہ نئی لائن یہاں شامل کر دی گئی ہے
         }
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
